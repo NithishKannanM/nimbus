@@ -1,5 +1,7 @@
 # Nimbus — Telemetry-Aware Adaptive Workload Scheduling on AWS
 
+[![CI](https://github.com/NithishKannanM/nimbus/actions/workflows/ci.yml/badge.svg)](https://github.com/NithishKannanM/nimbus/actions/workflows/ci.yml)
+
 An **experimental** distributed-systems project investigating one question:
 
 > Can an application-level scheduler using real-time worker telemetry, workload

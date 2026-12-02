@@ -288,7 +288,7 @@ returns either `LocalWorkerAgent`s (`inprocess`, the default) or one
   not ours to crash.
 
 Built and tested locally (`MockTransport` bridges into the real FastAPI apps,
-`tests/integration/test_http_dataplane.py`); **never run across a real network.**
+`tests/integration/test_http_dataplane.py`); the 2026-10-23 EC2 deployment is configured to use it (`infra/ec2.tf`), but it has not been run under the test suite against AWS.
 
 ### 3.4 The `JobQueue` interface
 
@@ -651,7 +651,7 @@ The control plane has a fixed private IP (`cidrhost(<public subnet>, 10)`) so
 workers can be handed `NIMBUS_CONTROL_PLANE_URL` without depending on the
 control-plane instance, which in turn lists the workers' addresses in
 `NIMBUS_WORKER_ENDPOINTS`; that would otherwise be a Terraform cycle. `terraform
-fmt -check` and `terraform validate` pass; `apply` has never been run.
+fmt -check` and `terraform validate` pass; `apply` was run once, on 2026-10-23, via `scripts/demo/deploy.sh`.
 
 `batch.tf` is created **only if** the Batch comparison is actually run
 (`docs/experiments.md` §6). Otherwise it does not exist.
@@ -688,7 +688,7 @@ nimbus/
 ├── benchmark/          profiles.py generator.py pressure.py runner.py metrics.py
 │                       manifest.py analysis.py report.py cost.py
 ├── frontend/           React + TS + Vite + Tailwind + Recharts (read-only dashboard)
-├── infra/              Terraform — complete, never applied
+├── infra/              Terraform — complete, applied once (2026-10-23)
 ├── tests/              unit/ integration/ failure/
 ├── scripts/            demo_phase*.py generate_report.py demo/{deploy,teardown}.sh
 └── docs/
@@ -723,7 +723,7 @@ nimbus/
 | 2 | Priority, Resource-Aware, Adaptive + `scoring.py`; deterministic scheduler unit tests | Same fixture fleet ⇒ each strategy makes its documented choice |
 | **3** | adaptive-v1: telemetry-weighted placement, freshness handling, adaptive replay, algorithm versioning | **done** — overloading W1 demonstrably changes Adaptive's pick; end-to-end effect measured, see `experiments.md` |
 | **4** | Reaper, timeouts, retries, idempotency, DLQ | **done** — `tests/failure/` kills a worker and the job completes elsewhere |
-| **5** | Terraform: EC2, SQS, DynamoDB, S3, CloudWatch, IAM | **code complete, never applied** — adapters and `infra/` are written and tested against fakes; the criterion "same suite green against `NIMBUS_BACKEND=aws`" is **unmet**, because no AWS resources were provisioned |
+| **5** | Terraform: EC2, SQS, DynamoDB, S3, CloudWatch, IAM | **applied once (2026-10-23); exit criterion unmet** — adapters and `infra/` are written and tested against fakes; the criterion "same suite green against `NIMBUS_BACKEND=aws`" is **unmet**, because that suite has not been run against the deployed stack |
 | **6** | Dashboard | **done** — live fleet, queue depth, decision trace (`frontend/`) |
 | **7** | Benchmark framework | **done** — `POST /benchmarks` → archived `raw.jsonl` + report |
 | **8** | AWS Batch baseline *or* documented refusal | **done, as a refusal** — [`aws-batch-baseline.md`](./aws-batch-baseline.md) |
@@ -731,8 +731,8 @@ nimbus/
 
 **Phases 1–9 are implemented, with one exit criterion knowingly unmet.** Phase 5's
 criterion is *the same test suite green against `NIMBUS_BACKEND=aws`*, and that
-has not been demonstrated: `terraform apply` was never run, so the AWS code path
-has never executed against the real services. The adapters are covered by unit
+has not been demonstrated: `terraform apply` was run once (2026-10-23) and the
+stack served jobs, but that suite has not been run against it. The adapters are covered by unit
 tests against hand-written fakes of the SQS, DynamoDB and S3 surfaces — which
 pins our understanding of those semantics, and is not the same thing as
 validating it. Recorded here rather than in a footnote, because a phase table

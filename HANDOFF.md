@@ -65,7 +65,7 @@ page (null `weights`). The `.overline` CSS class collided with Tailwind's
 
 **New:** `scripts/run_demo.sh`.
 
-Verified: `637 passed, 1 skipped` (pytest), `tsc --noEmit` and `npm run build`
+Verified: `641 passed` (pytest), `tsc --noEmit` and `npm run build`
 pass, checked in Chrome in both themes.
 
 Run the tests with the ext4 venv:

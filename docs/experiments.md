@@ -615,7 +615,7 @@ All of these, or no number:
 
 > **Resolved: they were not met, and no Batch number is published.**
 > Four of the seven conditions are unmet and two are designed but unexercised,
-> because no AWS resources were ever provisioned. The full disclosure is
+> because no matched Nimbus-versus-Batch run was performed. The full disclosure is
 > [`aws-batch-baseline.md`](./aws-batch-baseline.md), written in the form
 > specified below.
 

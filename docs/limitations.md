@@ -254,22 +254,26 @@ discarded and re-run, or the fleet moves to `c6i.large`.
 `STARTING` phase (`aws-native-scheduling.md` §1.4) dwarf the placement effect for
 short jobs, so `experiments.md` §6.2 listed seven conditions that must all hold
 before any Batch number could be published. Four are unmet and two are designed
-but unexercised, because **no AWS resources were ever provisioned**: the whole
-project ran locally and `terraform apply` was never executed.
+but unexercised, because **no matched Nimbus-versus-Batch run was performed**. The
+Nimbus EC2 fleet was deployed once (2026-10-23, `scripts/demo/deploy.sh`);
+whether the Batch part of the Terraform (`infra/batch.tf`, gated by
+`enable_batch_baseline`, default `false`) was ever applied is not verified on AWS.
 
 The rule was *all seven, or no number*, so: no number. The full disclosure is
 [`aws-batch-baseline.md`](./aws-batch-baseline.md), written in the form §6.3
 requires. This was a pre-committed decision and is recorded as a result rather
 than as an omission.
 
-**Nothing in this project was ever run on AWS.** *(Phase 5 — code written, never
-applied.)* `infra/` is complete Terraform and `backend/services/factory.py`
-selects real SQS, DynamoDB and S3 adapters, all covered by tests against
-hand-written fakes of those APIs. None of it has been validated against the
-services themselves. Every measurement in `results.md` is local, so the headline
-experiment still needs re-running on real hardware before any of it transfers —
-which is the same caveat `§3` makes about shared-host telemetry, now with the
-additional one that the AWS code path has never executed.
+**The AWS code path has run once, and not under the test suite.** *(Phase 5 —
+applied once on 2026-10-23.)* `infra/` is complete Terraform, applied once through
+`scripts/demo/deploy.sh` (EC2 fleet, SQS, DynamoDB, S3), and
+`backend/services/factory.py` selects real SQS, DynamoDB and S3 adapters, covered
+by tests against hand-written fakes of those APIs. The test suite itself has not
+been run against `NIMBUS_BACKEND=aws`. Every measurement in `results.md` is local,
+so the headline experiment still needs re-running on real hardware before any of
+it transfers — which is the same caveat `§3` makes about shared-host telemetry,
+now with the additional one that the AWS code path has been exercised by a single
+deployment and not by the benchmarks.
 
 **Nimbus is compared against its own baselines, which we also wrote.** The FIFO
 and Priority baselines use round-robin placement rather than "first free"
@@ -309,8 +313,10 @@ must not imply otherwise.
   (validated, closed-enum) workload on a worker or abandon an execution; anything
   that can reach `:8000` can post a result.
 - The HTTP data plane, the Batch entry point and the CloudWatch metrics path are
-  written and tested locally only. None has run on real AWS, so their behaviour
-  on a real network, under real IAM and against real CloudWatch is unverified.
+  written and tested locally. The HTTP data plane is the transport the 2026-10-23
+  EC2 deployment is configured to use (`infra/ec2.tf`); the Batch entry point and
+  the CloudWatch metrics path are not verified on AWS. Behaviour under real IAM and
+  against real CloudWatch is unverified.
 - No encryption in transit between scheduler and worker in Phase 5 (plain HTTP
   inside a private security group). Adding TLS is straightforward and untaken.
 - IAM least privilege *is* enforced: the worker role has no SQS and no DynamoDB

@@ -5,10 +5,11 @@ disclosure that `docs/experiments.md` §6.3 requires, written in the form it
 specifies.
 
 > A fair quantitative comparison with AWS Batch was not achievable within the
-> project's budget and time constraints because **no AWS resources were ever
-> provisioned**: the entire project ran locally, `terraform apply` was never
-> executed, and consequently there is no Batch compute environment, no Nimbus
-> EC2 fleet, and no pair of runs on matched hardware to compare. What follows is
+> project's budget and time constraints, and **no pair of runs on matched
+> hardware exists** to compare. The Nimbus EC2 fleet was deployed once
+> (2026-10-23, `scripts/demo/deploy.sh`); whether the Batch part of the
+> Terraform (`infra/batch.tf`, gated by `enable_batch_baseline`, default `false`)
+> was ever applied is not verified on AWS. What follows is
 > an architectural comparison only. No Batch performance numbers are reported.
 
 This is the outcome the roadmap explicitly permits — *"AWS Batch baseline, **or
@@ -46,7 +47,7 @@ publish a comparison it knows to be rigged in its favour.
 
 | # | Condition | Status | Note |
 |---|---|---|---|
-| 1 | Compute environment pre-scaled to `minvCpus` = 6, warm before the run | ❌ not met | `infra/batch.tf` is **written** and sets `min_vcpus = 6`, but was never applied |
+| 1 | Compute environment pre-scaled to `minvCpus` = 6, warm before the run | ❌ not met | `infra/batch.tf` is **written** and sets `min_vcpus = 6`; whether it was ever applied is not verified on AWS |
 | 2 | Container image pre-pulled onto the instances | ❌ not met | No image was ever built or pushed; no ECR repository exists |
 | 3 | Identical workload code, same entry point | ✅ satisfied in code, unrun | `worker/batch_entrypoint.py` calls `worker.executor.execute` -- the same function the Nimbus pool child runs -- after the same registry validation. Verified locally (`tests/unit/test_batch_entrypoint.py`, incl. a subprocess smoke run and a spy proving the shared function); never executed under Batch |
 | 4 | Identical instance types and count | ❌ not met | Neither fleet exists |
